@@ -5,7 +5,7 @@ pub mod texture;
 pub mod vertex;
 
 use {
-    crate::asset::{
+    crate::renderer::asset::{
         material::Material,
         mesh::Mesh,
         texture::{ColorSpace, Texture},

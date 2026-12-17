@@ -1,9 +1,10 @@
 pub mod camera;
 pub mod entity;
 pub mod light;
+pub mod load_scene;
 
 use {
-    crate::{asset::AssetManager, rendering::resources::GpuResources},
+    crate::renderer::{asset::AssetManager, rendering::resources::GpuResources},
     camera::Camera,
     entity::Object,
     light::Light,

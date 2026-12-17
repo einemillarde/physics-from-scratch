@@ -4,7 +4,7 @@ pub mod object;
 pub mod texture;
 
 use {
-    crate::{
+    crate::renderer::{
         asset::{AssetManager, MaterialHandle, MeshHandle, TextureHandle, texture::Texture},
         scene::{ObjectHandle, Scene},
     },

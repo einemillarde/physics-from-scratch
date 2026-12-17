@@ -1,4 +1,4 @@
-use {crate::scene::camera::Camera, glam::Mat4, wgpu::util::DeviceExt};
+use {crate::renderer::scene::camera::Camera, glam::Mat4, wgpu::util::DeviceExt};
 
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]

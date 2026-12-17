@@ -1,4 +1,6 @@
-use {crate::scene::entity::Object, glam::Mat4, wgpu::util::DeviceExt};
+use {
+    super::super::super::scene::entity::Object, glam::Mat4, wgpu::util::DeviceExt
+};
 
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]

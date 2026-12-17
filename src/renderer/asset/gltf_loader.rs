@@ -1,5 +1,5 @@
 use {
-    crate::{
+    crate::renderer::{
         asset::{
             AssetManager, MaterialHandle, MeshHandle, TextureHandle,
             material::Material,
@@ -9,24 +9,35 @@ use {
         },
         math::transform::Transform,
         scene::{
-            ObjectHandle, Scene,
-            camera::Camera,
+            ObjectHandle,
             entity::Object,
-            light::{Light, directional::DirectionalLight, point::PointLight},
         },
     },
     glam::{Quat, Vec3, Vec4},
 };
 
 impl AssetManager {
-    pub fn load_gltf(&mut self, path: &str) -> anyhow::Result<Scene> {
+    pub fn load_gltf(&mut self, path: &str) -> anyhow::Result<Vec<Object>> {
         self.reset();
 
         let (document, buffers, images) = gltf::import(path)?;
 
         let mut textures = Vec::<TextureHandle>::new();
         for image in images {
-            let texture = Texture::new(image.width, image.height, image.pixels);
+            let pixels = match image.format {
+                gltf::image::Format::R8G8B8 => {
+                    let mut rgba = Vec::with_capacity(image.width as usize * image.height as usize * 4);
+                    for rgb in image.pixels.chunks_exact(3) {
+                        rgba.extend_from_slice(rgb);
+                        rgba.push(255);
+                    }
+                    rgba
+                }
+                gltf::image::Format::R8G8B8A8 => image.pixels,
+                _ => todo!("Handle other glTF image formats"),
+            };
+
+            let texture = Texture::new(image.width, image.height, pixels);
             let handle = TextureHandle(self.textures.len() as u32);
             self.textures.push(texture);
             textures.push(handle);
@@ -90,19 +101,42 @@ impl AssetManager {
             for primitive in mesh.primitives() {
                 let reader = primitive.reader(|buffer| Some(&buffers[buffer.index()]));
 
-                let positions = reader.read_positions().unwrap();
-                let normals = reader.read_normals().unwrap();
-                let texcoords = reader.read_tex_coords(0).unwrap().into_f32();
-                let tangents = reader.read_tangents().unwrap();
+                let positions: Vec<[f32; 3]> = match reader.read_positions() {
+                    Some(values) => values.collect(),
+                    None => {
+                        println!("glTF primitive has no POSITION attribute");
+                        continue;
+                    }
+                };
+                let normals: Vec<[f32; 3]> = match reader.read_normals() {
+                    Some(values) => values.collect(),
+                    None => {
+                        println!("glTF primitive has no NORMAL attribute");
+                        continue;
+                    }
+                };
+                let texcoords: Vec<[f32; 2]> = match reader.read_tex_coords(0) {
+                    Some(values) => values.into_f32().collect(),
+                    None => {
+                        println!("glTF primitive has no TEXCOORD_0 attribute");
+                        continue;
+                    }
+                };
+                let tangents: Vec<[f32; 4]> = match reader.read_tangents() {
+                    Some(values) => values.collect(),
+                    None => {
+                        println!("glTF primitive has no TANGENT attribute");
+                        continue;
+                    }
+                };
 
                 let indices: Vec<u16> = reader
                     .read_indices()
-                    .unwrap()
-                    .into_u32()
-                    .map(|i| i as u16)
-                    .collect();
+                    .map(|values| values.into_u32().map(|i| i as u16).collect())
+                    .unwrap_or_else(|| (0..positions.len() as u32).map(|i| i as u16).collect());
 
                 let vertices: Vec<Vertex> = positions
+                    .into_iter()
                     .zip(normals)
                     .zip(texcoords)
                     .zip(tangents)
@@ -161,37 +195,6 @@ impl AssetManager {
             });
         }
 
-        let mut camera = Camera::new(
-            Transform::default(),
-            1.0,
-            90_f32.to_radians(),
-            0.1,
-            100.0,
-            8.0,
-            180_f32.to_radians(),
-        );
-        camera.transform.position.z = 3.0;
-
-        let lights: Vec<Light> = vec![
-            PointLight::new(Vec3::new(0.0, 0.0, 2.0), Vec3::new(0.0, 0.0, 1.0), 5.0).into(),
-            DirectionalLight::new(
-                Vec3::new(-1.0, -1.0, -1.0),
-                Vec3::new(0.929, 0.835, 0.620),
-                1.0,
-            )
-            .into(),
-            DirectionalLight::new(
-                Vec3::new(1.0, 0.0, 0.0),
-                Vec3::new(0.8, 0.4, 0.4),
-                1.0,
-            )
-            .into(),
-        ];
-
-        Ok(Scene {
-            objects,
-            camera,
-            lights,
-        })
+        Ok(objects)
     }
 }

@@ -1,10 +1,7 @@
-use {app::App, winit::event_loop::EventLoop};
+pub mod renderer;
 
-pub mod app;
-pub mod asset;
-pub mod math;
-pub mod rendering;
-pub mod scene;
+use renderer::{app::App};
+use winit::event_loop::EventLoop;
 
 pub fn run() -> anyhow::Result<()> {
     env_logger::init();

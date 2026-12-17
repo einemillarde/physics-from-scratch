@@ -1,5 +1,5 @@
 use {
-    crate::{
+    crate::renderer::{
         asset::material::Material,
         rendering::resources::{GpuResources, texture::TextureGpu},
     },

@@ -1,13 +1,13 @@
 use {
-    crate::{
-        asset::AssetManager,
-        rendering::{
-            camera::CameraGpu,
-            light::LightGpu,
-            pipeline::Pipeline,
-            resources::{GpuResources, texture::TextureGpu},
-        },
-        scene::{Scene, camera::Camera, light::Light},
+    super::{
+        camera::CameraGpu,
+        light::LightGpu,
+        pipeline::Pipeline,
+        resources::{GpuResources, texture::TextureGpu},
+        super::{
+            asset::AssetManager,
+            scene::{Scene, camera::Camera, light::Light},
+        }
     },
     std::{iter, sync::Arc},
     winit::window::Window,
@@ -84,9 +84,16 @@ impl Renderer {
             desired_maximum_frame_latency: 2,
         };
 
+        let shader_path = std::path::absolute("src/renderer/shaders/shader.wgsl").unwrap();
+
         let pipeline = Pipeline::new(
             &device,
-            wgpu::include_wgsl!("../shaders/shader.wgsl"),
+            wgpu::ShaderModuleDescriptor {
+                label: Some("shader.wgsl"),
+                source: wgpu::ShaderSource::Wgsl(
+                    std::fs::read_to_string(shader_path).unwrap().into()
+                ),
+            },
             wgpu::TextureFormat::Bgra8UnormSrgb,
         );
 

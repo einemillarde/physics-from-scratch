@@ -1,5 +1,5 @@
 use {
-    crate::asset::TextureHandle,
+    crate::renderer::asset::TextureHandle,
     glam::{Vec3, Vec4},
 };
 

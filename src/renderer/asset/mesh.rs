@@ -1,4 +1,4 @@
-use crate::asset::{MaterialHandle, vertex::Vertex};
+use crate::renderer::asset::{MaterialHandle, vertex::Vertex};
 
 pub struct Mesh {
     pub vertices: Vec<Vertex>,

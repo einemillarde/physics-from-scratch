@@ -1,6 +1,6 @@
 use wgpu::util::DeviceExt;
 
-use crate::scene::light::Light;
+use crate::renderer::scene::light::Light;
 
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable, Default)]

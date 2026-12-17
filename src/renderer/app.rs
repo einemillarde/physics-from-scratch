@@ -1,5 +1,5 @@
 use {
-    crate::{asset::AssetManager, rendering::renderer::Renderer, scene::Scene},
+    super::{asset::AssetManager, rendering::renderer::Renderer, scene::Scene},
     std::sync::Arc,
     std::time::Instant,
     winit::{
@@ -76,7 +76,7 @@ impl ApplicationHandler<Renderer> for App {
 
         let asset_manager = self.asset_manager.as_mut().unwrap();
 
-        self.scene = Some(asset_manager.load_gltf("assets/test_scene_1.gltf").unwrap());
+        self.scene = Some(Scene::load_scene(asset_manager));
 
         let scene = self.scene.as_ref().unwrap();
 

@@ -64,6 +64,12 @@ var metallic_roughness_texture: texture_2d<f32>;
 @group(0) @binding(3)
 var normal_texture: texture_2d<f32>;
 
+@group(0) @binding(4)
+var occlusion_texture: texture_2d<f32>;
+
+@group(0) @binding(5)
+var emissive_texture: texture_2d<f32>;
+
 @group(0) @binding(6)
 var material_sampler: sampler;
 
@@ -88,7 +94,7 @@ fn vs_main(in: VertexInput) -> VertexOutput {
 
     let N = normalize((object.model * vec4<f32>(in.normal, 0.0)).xyz);
     let T = normalize((object.model * vec4<f32>(in.tangent.xyz, 0.0)).xyz);
-    let B = cross(N, T) * in.tangent.w;
+    let B = normalize(cross(N, T) * in.tangent.w);
 
     out.normal = N;
     out.tangent = T;
@@ -105,6 +111,8 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
 
     let tangent_normal = textureSample(normal_texture, material_sampler, in.uv).xyz * 2.0 - 1.0;
 
+    let occlusion = textureSample(occlusion_texture, material_sampler, in.uv).r;
+
     let TBN = mat3x3<f32>(
         normalize(in.tangent),
         normalize(in.bitangent),
@@ -115,14 +123,10 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
 
     let view_direction = normalize(camera.position - in.position);
 
-    let roughness = textureSample(metallic_roughness_texture, material_sampler, in.uv).g * material.roughness_factor;
-
-    let shininess = max(2.0, pow(1.0 - roughness, 4.0) * 128.0);
-
-    let metallic = textureSample(metallic_roughness_texture, material_sampler, in.uv).b * material.metallic_factor;
-
-    var diffuse_lighting = vec3<f32>(0.0);
+    var diffuse_lighting = vec3<f32>(0.2);
     var specular_lighting = vec3<f32>(0.0);
+
+    let shininess = 32.0;
 
     for (var i = 0u; i < light_count.count; i++) {
         let light = lights[i];
@@ -139,24 +143,24 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
                 let attenuation = light.intensity / (distance * distance + 0.01);
                 let diffuse = max(dot(world_normal, light_direction), 0.0);
 
-                let halfway_direction = normalize(light_direction + view_direction);
-                let specular = pow(max(dot(world_normal, halfway_direction), 0.0), shininess);
-                let specular_color = mix(vec3<f32>(1.0), base_color.rgb, metallic);
+                // Phong Specular
+                let reflect_direction = reflect(-light_direction, world_normal);
+                let spec = pow(max(dot(view_direction, reflect_direction), 0.0), shininess);
 
-                diffuse_lighting += light.color * attenuation * diffuse * (1.0 - metallic);
-                specular_lighting += light.color * attenuation * specular_color * specular;
+                diffuse_lighting += light.color * attenuation * diffuse;
+                specular_lighting += light.color * attenuation * spec;
             }
-            case 1u { // Directional Light
+            case 1u: { // Directional Light
                 let light_direction = normalize(-light.position_or_direction);
 
                 let diffuse = max(dot(world_normal, light_direction), 0.0);
 
-                let halfway_direction = normalize(light_direction + view_direction);
-                let specular = pow(max(dot(world_normal, halfway_direction), 0.0), shininess);
-                let specular_color = mix(vec3<f32>(1.0), base_color.rgb, metallic);
+                // Phong Specular
+                let reflect_direction = reflect(-light_direction, world_normal);
+                let spec = pow(max(dot(view_direction, reflect_direction), 0.0), shininess);
 
-                diffuse_lighting += light.color * light.intensity * diffuse * (1.0 - metallic);
-                specular_lighting += light.color * light.intensity * specular_color * specular;
+                diffuse_lighting += light.color * light.intensity * diffuse;
+                specular_lighting += light.color * light.intensity * spec;
             }
             default: {
                 continue;
@@ -165,6 +169,6 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     }
 
     let final_color = base_color.rgb * diffuse_lighting + specular_lighting;
-
+    
     return vec4<f32>(final_color, base_color.a);
 }

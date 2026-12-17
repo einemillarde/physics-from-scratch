@@ -1,0 +1,20 @@
+{
+    "scene": "car_scene_og/car_scene_og.gltf",
+    "camera": {
+        "position": [0, 0, 0],
+        "direction": [0, 0, -1],
+        "fov": 70,
+        "near": 0.1,
+        "far": 100,
+        "move speed": 8,
+        "turn speed": 180
+    },
+    "lights": [
+        {
+            "type": "directional",
+            "color": [1, 1, 1],
+            "direction": [-1, -1, -1],
+            "intensity": 1
+        }
+    ]
+}

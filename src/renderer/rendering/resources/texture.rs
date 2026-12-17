@@ -1,4 +1,4 @@
-use crate::asset::texture::{ColorSpace, Texture};
+use crate::renderer::asset::texture::{ColorSpace, Texture};
 
 pub struct TextureGpu {
     pub texture: wgpu::Texture,

@@ -1,4 +1,4 @@
-use crate::{
+use crate::renderer::{
     asset::{AssetManager, MeshHandle},
     math::transform::Transform,
     rendering::resources::GpuResources,

@@ -1,4 +1,4 @@
-use {crate::asset::mesh::Mesh, wgpu::util::DeviceExt};
+use {crate::renderer::asset::mesh::Mesh, wgpu::util::DeviceExt};
 
 pub struct MeshGpu {
     vertex_buffer: wgpu::Buffer,
